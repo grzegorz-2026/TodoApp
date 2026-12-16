@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { addTask, toggleTask, removeTask, filterTasks, editTask, countTodo } from "../js/tasks.js";
+import {
+	addTask,
+	toggleTask,
+	removeTask,
+	filterTasks,
+	sortTasks,
+	getReorderedTaskIds,
+	editTask,
+	countTodo
+} from "../js/tasks.js";
 
 describe("addTask", function () {
 test("addTask dodaje zadanie", function () {
@@ -192,6 +201,76 @@ test("filterTasks nie modyfikuje oryginalnej tablicy", function () {
 	filterTasks(tasks, "completed");
 
 	expect(JSON.stringify(tasks)).toBe(originalTasks);
+});
+});
+
+describe("sortTasks", function () {
+test("sortTasks puts incomplete tasks first, then orders each group by sort_order", function () {
+	const tasks = [
+		{ id: "done-1", completed: true, sort_order: 1 },
+		{ id: "todo-2", completed: false, sort_order: 2 },
+		{ id: "todo-1", completed: false, sort_order: 1 },
+		{ id: "done-2", completed: true, sort_order: 2 }
+	];
+
+	expect(sortTasks(tasks).map(function (task) {
+		return task.id;
+	})).toEqual(["todo-1", "todo-2", "done-1", "done-2"]);
+});
+
+test("sortTasks uses created_at to order tasks without sort_order", function () {
+	const tasks = [
+		{ id: "later", completed: false, created_at: "2026-01-02T00:00:00Z" },
+		{ id: "earlier", completed: false, created_at: "2026-01-01T00:00:00Z" }
+	];
+
+	expect(sortTasks(tasks).map(function (task) {
+		return task.id;
+	})).toEqual(["earlier", "later"]);
+});
+
+test("sortTasks does not mutate the source array", function () {
+	const tasks = [
+		{ id: "done", completed: true, sort_order: 1 },
+		{ id: "todo", completed: false, sort_order: 1 }
+	];
+
+	expect(sortTasks(tasks)).not.toBe(tasks);
+	expect(tasks[0].id).toBe("done");
+});
+});
+
+describe("getReorderedTaskIds", function () {
+const tasks = [
+	{ id: "todo-1", completed: false, sort_order: 1 },
+	{ id: "todo-2", completed: false, sort_order: 2 },
+	{ id: "todo-3", completed: false, sort_order: 3 },
+	{ id: "done-1", completed: true, sort_order: 1 }
+];
+
+test("getReorderedTaskIds moves a task to the top of its status group", function () {
+	expect(getReorderedTaskIds(tasks, "todo-3", "top")).toEqual([
+		"todo-3",
+		"todo-1",
+		"todo-2"
+	]);
+});
+
+test("getReorderedTaskIds moves a task up one place without crossing status groups", function () {
+	expect(getReorderedTaskIds(tasks, "todo-2", "up")).toEqual([
+		"todo-2",
+		"todo-1",
+		"todo-3"
+	]);
+	expect(getReorderedTaskIds(tasks, "done-1", "up")).toEqual(["done-1"]);
+});
+
+test("getReorderedTaskIds leaves the first task unchanged when moving it up", function () {
+	expect(getReorderedTaskIds(tasks, "todo-1", "up")).toEqual([
+		"todo-1",
+		"todo-2",
+		"todo-3"
+	]);
 });
 });
 

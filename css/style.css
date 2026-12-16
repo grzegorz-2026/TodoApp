@@ -238,6 +238,12 @@ input:focus {
 	font-size: 14px;
 }
 
+#task-status {
+	margin: 4px 0;
+	color: #b42318;
+	font-size: 14px;
+}
+
 #task-list {
 	margin: 0;
 	padding: 0;
@@ -331,6 +337,21 @@ input:focus {
 
 .task-menu-panel button:hover {
 	background-color: #edf2f7;
+}
+
+.task-menu-panel button:disabled {
+	color: #9aa5b1;
+	cursor: not-allowed;
+}
+
+.task-menu-panel button:disabled:hover {
+	background-color: transparent;
+}
+
+.task-menu-divider {
+	height: 1px;
+	margin: 4px 0;
+	background-color: #e2e8f0;
 }
 
 .task-menu-panel .delete-button {

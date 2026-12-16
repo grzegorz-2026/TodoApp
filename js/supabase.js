@@ -250,7 +250,7 @@ export async function authenticatedFetch(requestFactory) {
 export async function fetchTasks() {
 	const response = await authenticatedFetch(function () {
 		return {
-			url: `${SUPABASE_URL}/rest/v1/tasks?select=id,created_at,text,completed`,
+			url: `${SUPABASE_URL}/rest/v1/tasks?select=id,created_at,text,completed,sort_order&order=completed.asc,sort_order.asc,created_at.asc`,
 			options: {}
 		};
 	});
@@ -288,6 +288,27 @@ export async function insertTask(text) {
 
 	const createdTasks = await response.json();
 	return createdTasks[0];
+}
+
+export async function reorderTasks(taskIds) {
+	const response = await authenticatedFetch(function () {
+		return {
+			url: `${SUPABASE_URL}/rest/v1/rpc/reorder_tasks`,
+			options: {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					p_task_ids: taskIds.map(String)
+				})
+			}
+		};
+	});
+
+	if (!response.ok) {
+		throw new Error(`Supabase zwrócił HTTP ${response.status}`);
+	}
 }
 
 export async function updateTaskCompleted(id, completed) {

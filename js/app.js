@@ -1,4 +1,9 @@
-import { removeTask, filterTasks, countTodo } from "./tasks.js";
+import {
+	filterTasks,
+	sortTasks,
+	getReorderedTaskIds,
+	countTodo
+} from "./tasks.js";
 import { renderTasks, renderTodoCount } from "./ui.js";
 import {
 	signIn,
@@ -10,6 +15,7 @@ import {
 	clearSession,
 	fetchTasks,
 	insertTask,
+	reorderTasks,
 	updateTaskCompleted,
 	updateTaskText,
 	deleteTask
@@ -29,6 +35,7 @@ const accountMenu = document.querySelector(".account-menu");
 const logoutButton = document.querySelector("#logout-button");
 const form = document.querySelector("#task-form");
 const taskInput = document.querySelector("#new-task");
+const taskStatus = document.querySelector("#task-status");
 const filterButtons = document.querySelectorAll("[data-filter]");
 let tasks = [];
 let currentFilter = "all";
@@ -41,7 +48,7 @@ function updateAuthUI(isAuthenticated) {
 }
 
 function renderCurrentTasks() {
-	const visibleTasks = filterTasks(tasks, currentFilter);
+	const visibleTasks = sortTasks(filterTasks(tasks, currentFilter));
 	renderTodoCount(countTodo(tasks));
 	renderTasks(visibleTasks, taskCallbacks);
 }
@@ -92,10 +99,40 @@ function handleEdit(task, newText) {
 	return task;
 }
 
+async function handleReorder(task, action) {
+	const taskIds = getReorderedTaskIds(tasks, task.id, action).map(String);
+	const currentTaskIds = sortTasks(tasks)
+		.filter(function (currentTask) {
+			return currentTask.completed === task.completed;
+		})
+		.map(function (currentTask) {
+			return String(currentTask.id);
+		});
+	const hasChanged = taskIds.some(function (taskId, index) {
+		return taskId !== currentTaskIds[index];
+	});
+
+	if (!hasChanged) {
+		return;
+	}
+
+	taskStatus.textContent = "";
+
+	try {
+		await reorderTasks(taskIds);
+		tasks = await fetchTasks();
+		renderCurrentTasks();
+	} catch (error) {
+		taskStatus.textContent = "Nie udało się zmienić kolejności zadań. Spróbuj ponownie.";
+		console.error("Nie udało się zapisać kolejności zadań w Supabase:", error.message);
+	}
+}
+
 const taskCallbacks = {
 	onToggle: handleToggle,
 	onDelete: handleDelete,
-	onEdit: handleEdit
+	onEdit: handleEdit,
+	onReorder: handleReorder
 };
 
 filterButtons.forEach(function (button) {

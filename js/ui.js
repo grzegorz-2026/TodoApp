@@ -1,4 +1,4 @@
-export function renderTask(task, callbacks) {
+export function renderTask(task, callbacks, moveOptions) {
 	const taskItem = document.createElement("li");
 	function showTaskView() {
 		const taskLabel = document.createElement("label");
@@ -7,6 +7,10 @@ export function renderTask(task, callbacks) {
 		const taskMenu = document.createElement("details");
 		const taskMenuToggle = document.createElement("summary");
 		const taskMenuPanel = document.createElement("div");
+		const moveToTopButton = document.createElement("button");
+		const moveUpButton = document.createElement("button");
+		const moveDownButton = document.createElement("button");
+		const menuDivider = document.createElement("div");
 		const editButton = document.createElement("button");
 		const deleteButton = document.createElement("button");
 
@@ -29,12 +33,27 @@ export function renderTask(task, callbacks) {
 		taskMenu.appendChild(taskMenuToggle);
 
 		taskMenuPanel.className = "task-menu-panel";
+		moveToTopButton.type = "button";
+		moveToTopButton.textContent = "Top";
+		moveToTopButton.disabled = !moveOptions.canMoveUp;
+		moveUpButton.type = "button";
+		moveUpButton.textContent = "Up";
+		moveUpButton.disabled = !moveOptions.canMoveUp;
+		moveDownButton.type = "button";
+		moveDownButton.textContent = "Down";
+		moveDownButton.disabled = !moveOptions.canMoveDown;
+		menuDivider.className = "task-menu-divider";
+		menuDivider.setAttribute("role", "separator");
 		editButton.type = "button";
 		editButton.textContent = "Edytuj";
 		editButton.className = "edit-button";
 		deleteButton.type = "button";
 		deleteButton.textContent = "Usuń";
 		deleteButton.className = "delete-button";
+		taskMenuPanel.appendChild(moveToTopButton);
+		taskMenuPanel.appendChild(moveUpButton);
+		taskMenuPanel.appendChild(moveDownButton);
+		taskMenuPanel.appendChild(menuDivider);
 		taskMenuPanel.appendChild(editButton);
 		taskMenuPanel.appendChild(deleteButton);
 		taskMenu.appendChild(taskMenuPanel);
@@ -45,6 +64,21 @@ export function renderTask(task, callbacks) {
 		taskCheckbox.addEventListener("change", function () {
 			task = callbacks.onToggle(task);
 			taskItem.classList.toggle("completed", task.completed);
+		});
+
+		moveToTopButton.addEventListener("click", function () {
+			taskMenu.open = false;
+			callbacks.onReorder(task, "top");
+		});
+
+		moveUpButton.addEventListener("click", function () {
+			taskMenu.open = false;
+			callbacks.onReorder(task, "up");
+		});
+
+		moveDownButton.addEventListener("click", function () {
+			taskMenu.open = false;
+			callbacks.onReorder(task, "down");
 		});
 
 		editButton.addEventListener("click", function () {
@@ -134,7 +168,17 @@ export function renderTasks(tasks, callbacks) {
 	taskList.innerHTML = "";
 
 	tasks.forEach(function (task) {
-		renderTask(task, callbacks);
+		const taskGroup = tasks.filter(function (currentTask) {
+			return currentTask.completed === task.completed;
+		});
+		const groupIndex = taskGroup.findIndex(function (currentTask) {
+			return String(currentTask.id) === String(task.id);
+		});
+
+		renderTask(task, callbacks, {
+			canMoveUp: groupIndex > 0,
+			canMoveDown: groupIndex < taskGroup.length - 1
+		});
 	});
 }
 
