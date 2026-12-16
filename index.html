@@ -3,58 +3,73 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Moja lista ToDo</title>
+	<title>TodoApp</title>
 	<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-	<h1>Lista ToDo</h1>
+	<header class="app-header">
+		<div class="header-content">
+			<h1>TodoApp</h1>
+			<details class="account-menu">
+				<summary aria-label="Otwórz menu" title="Menu">
+					<span class="hamburger-icon" aria-hidden="true">
+						<span></span>
+						<span></span>
+						<span></span>
+					</span>
+				</summary>
+				<div class="account-menu-panel">
+					<button type="button" id="logout-button" hidden>Wyloguj</button>
+				</div>
+			</details>
+		</div>
+	</header>
 
-	<section id="login-section">
-		<h2>Logowanie</h2>
-		<form id="login-form">
-			<label for="login-email">Email:</label>
-			<input type="email" id="login-email" name="email" required>
+	<main class="app-main">
+		<section id="login-section" class="auth-panel">
+			<h2>Logowanie</h2>
+			<form id="login-form">
+				<label for="login-email">Email:</label>
+				<input type="email" id="login-email" name="email" required>
 
-			<label for="login-password">Hasło:</label>
-			<input type="password" id="login-password" name="password" required>
+				<label for="login-password">Hasło:</label>
+				<input type="password" id="login-password" name="password" required>
 
-			<button type="submit">Zaloguj</button>
-			<p id="login-error" role="alert"></p>
-		</form>
+				<button type="submit">Zaloguj</button>
+				<p id="login-error" role="alert"></p>
+			</form>
 
-		<h3>Rejestracja</h3>
-		<form id="signup-form">
-			<label for="signup-email">Email:</label>
-			<input type="email" id="signup-email" name="email" required>
+			<h3>Rejestracja</h3>
+			<form id="signup-form">
+				<label for="signup-email">Email:</label>
+				<input type="email" id="signup-email" name="email" required>
 
-			<label for="signup-password">Hasło:</label>
-			<input type="password" id="signup-password" name="password" required>
+				<label for="signup-password">Hasło:</label>
+				<input type="password" id="signup-password" name="password" required>
 
-			<button type="submit">Zarejestruj się</button>
-		</form>
-		<p id="signup-status" role="status"></p>
-	</section>
+				<button type="submit">Zarejestruj się</button>
+			</form>
+			<p id="signup-status" role="status"></p>
+		</section>
 
-	<button type="button" id="logout-button" hidden>Wyloguj</button>
+		<section id="todo-section" class="todo-panel" hidden>
+			<form id="task-form">
+				<label class="visually-hidden" for="new-task">Nowe zadanie</label>
+				<input type="text" id="new-task" name="new-task" placeholder="Nowe zadanie...">
+				<button type="submit">Dodaj</button>
+			</form>
 
-	<section id="todo-section" hidden>
-		<form id="task-form">
-			<label for="new-task">Nowe zadanie:</label>
-			<input type="text" id="new-task" name="new-task">
-			<button type="submit">Dodaj</button>
-		</form>
+			<nav class="filters" aria-label="Filtrowanie zadań">
+				<button type="button" data-filter="all" aria-pressed="true">Wszystkie</button>
+				<button type="button" data-filter="todo" aria-pressed="false">Do zrobienia</button>
+				<button type="button" data-filter="completed" aria-pressed="false">Wykonane</button>
+			</nav>
 
-		<nav class="filters" aria-label="Filtrowanie zadań">
-			<button type="button" data-filter="all">Wszystkie</button>
-			<button type="button" data-filter="todo">Do zrobienia</button>
-			<button type="button" data-filter="completed">Wykonane</button>
-		</nav>
+			<p id="todo-count" aria-live="polite">Do zrobienia: 0</p>
 
-		<p id="todo-count">Do zrobienia: 0</p>
-
-		<ul id="task-list">
-		</ul>
-	</section>
+			<ul id="task-list"></ul>
+		</section>
+	</main>
 
 	<script type="module" src="js/app.js"></script>
 </body>

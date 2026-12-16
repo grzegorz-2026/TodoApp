@@ -25,6 +25,7 @@ const signupEmail = document.querySelector("#signup-email");
 const signupPassword = document.querySelector("#signup-password");
 const signupStatus = document.querySelector("#signup-status");
 const todoSection = document.querySelector("#todo-section");
+const accountMenu = document.querySelector(".account-menu");
 const logoutButton = document.querySelector("#logout-button");
 const form = document.querySelector("#task-form");
 const taskInput = document.querySelector("#new-task");
@@ -35,6 +36,7 @@ let currentFilter = "all";
 function updateAuthUI(isAuthenticated) {
 	loginSection.hidden = isAuthenticated;
 	todoSection.hidden = !isAuthenticated;
+	accountMenu.hidden = !isAuthenticated;
 	logoutButton.hidden = !isAuthenticated;
 }
 
@@ -99,6 +101,9 @@ const taskCallbacks = {
 filterButtons.forEach(function (button) {
 	button.addEventListener("click", function () {
 		currentFilter = button.dataset.filter;
+		filterButtons.forEach(function (filterButton) {
+			filterButton.setAttribute("aria-pressed", String(filterButton === button));
+		});
 		renderCurrentTasks();
 	});
 });
@@ -202,6 +207,8 @@ signupForm.addEventListener("submit", async function (event) {
 });
 
 logoutButton.addEventListener("click", async function () {
+	accountMenu.open = false;
+
 	try {
 		const session = await getValidSession();
 
